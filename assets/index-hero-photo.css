@@ -1,0 +1,104 @@
+/* Quiet glyphs. The 44px targets share an edge but never overlap. */
+html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay){
+  appearance:none;position:absolute;z-index:24;display:grid;place-items:center;
+  inset-block-start:5px;inset-inline-end:5px;box-sizing:border-box;
+  inline-size:44px;block-size:44px;min-inline-size:44px;min-block-size:44px;
+  padding:0;margin:0;border:0;border-radius:0;background:transparent;
+  color:#FFFFEE;cursor:pointer;touch-action:manipulation;
+}
+html body #main-content #heroCarouselStage #mnHeroPhotoExpand{cursor:zoom-in}
+html body #main-content #heroCarouselStage #mnHeroPlay{inset-block-start:49px}
+html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay)[hidden],
+html body #main-content #heroCarouselStage:has(.mnc-ricky-easter.is-active,.mnc-product-peek.is-open) :is(#mnHeroPhotoExpand,#mnHeroPlay){display:none!important}
+html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay) svg{
+  display:block;position:relative;inline-size:18px;block-size:18px;pointer-events:none;
+  filter:drop-shadow(1px 0 0 #332211) drop-shadow(-1px 0 0 #332211) drop-shadow(0 1px 1px #332211);
+}
+#mnHeroPlay[aria-pressed="false"] .mn-slide-pause,
+#mnHeroPlay[aria-pressed="true"] .mn-slide-play{display:none}
+html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay):focus-visible{
+  outline:2px solid #FFFFEE;outline-offset:-3px;box-shadow:inset 0 0 0 5px #332211;
+}
+/* The top-layer dialog keeps the background inert without altering the real image. */
+html:has(#mnHeroPhotoDialog[open]){overflow:hidden;scrollbar-gutter:stable}
+html body #main-content #mnHeroPhotoDialog{
+  --mn-photo-top:max(.625rem,env(safe-area-inset-top,0px));
+  --mn-photo-bottom:max(.75rem,env(safe-area-inset-bottom,0px));
+  --mn-photo-left:max(.75rem,env(safe-area-inset-left,0px));
+  --mn-photo-right:max(.75rem,env(safe-area-inset-right,0px));
+  --mn-photo-close:44px;
+  --mn-photo-nav:44px;
+  --mn-photo-gap:.375rem;
+  --mn-photo-cap:calc(100vh - var(--mn-photo-top) - var(--mn-photo-bottom) - var(--mn-photo-close) - var(--mn-photo-nav) - 2 * var(--mn-photo-gap));
+  position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;
+  inline-size:100%;block-size:100%;max-inline-size:none;max-block-size:none;
+  padding:var(--mn-photo-top) var(--mn-photo-right) var(--mn-photo-bottom) var(--mn-photo-left);
+  background:transparent;color:#FFFFFF;overscroll-behavior:contain;overflow:auto;
+  touch-action:auto;
+}
+@supports (height:100dvh){
+  html body #main-content #mnHeroPhotoDialog{
+    --mn-photo-cap:calc(100dvh - var(--mn-photo-top) - var(--mn-photo-bottom) - var(--mn-photo-close) - var(--mn-photo-nav) - 2 * var(--mn-photo-gap));
+  }
+}
+html body #main-content #mnHeroPhotoDialog:not([open]){display:none!important}
+html body #main-content #mnHeroPhotoDialog[open]{
+  display:grid;grid-template-columns:minmax(0,1fr);place-items:center;place-items:safe center;
+}
+html body #main-content #mnHeroPhotoDialog::backdrop{background:rgb(0 0 0 / 70%)}
+html body #main-content #mnHeroPhotoDialog .mn-hero-photo-frame{
+  display:flex;flex-direction:column;align-items:flex-end;gap:var(--mn-photo-gap);
+  margin:0;max-inline-size:100%;min-inline-size:min(10rem,100%);
+}
+html body #main-content #mnHeroPhotoClose{
+  appearance:none;display:grid;place-items:center;box-sizing:border-box;
+  inline-size:var(--mn-photo-close);block-size:var(--mn-photo-close);
+  min-inline-size:var(--mn-photo-close);min-block-size:var(--mn-photo-close);
+  padding:0;margin:0;border:1px solid #FFFFFFA0;border-radius:3px;
+  background:#221A15;color:#FFFFFF;cursor:pointer;touch-action:manipulation;
+}
+html body #main-content #mnHeroPhotoClose svg{
+  inline-size:17px;block-size:17px;pointer-events:none;
+}
+html body #main-content #mnHeroPhotoClose:focus-visible{
+  outline:2px solid #FFDDAA;outline-offset:2px;
+}
+html body #main-content #mnHeroPhotoFull{
+  display:block;inline-size:auto;block-size:auto;
+  max-inline-size:100%;max-block-size:max(5rem,var(--mn-photo-cap));align-self:center;
+  object-fit:contain;margin:0;border:0;box-shadow:none;filter:none;
+  pointer-events:auto;touch-action:auto;user-select:auto;-webkit-touch-callout:default;
+}
+html body #main-content #mnHeroPhotoNav{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+  align-self:stretch;min-block-size:var(--mn-photo-nav);gap:.5rem;
+  color:#FFFFFF;background:#221A15;border-radius:3px;
+}
+html body #main-content #mnHeroPhotoNav button{
+  appearance:none;display:grid;place-items:center;box-sizing:border-box;
+  inline-size:44px;block-size:44px;min-inline-size:44px;min-block-size:44px;
+  border:0;border-radius:3px;padding:0;margin:0;background:transparent;color:#FFFFFF;
+  cursor:pointer;touch-action:manipulation;
+}
+html body #main-content #mnHeroPhotoNav button svg{
+  inline-size:17px;block-size:17px;pointer-events:none;
+}
+html body #main-content #mnHeroPhotoPosition{
+  text-align:center;font:650 .8rem/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+html body #main-content #mnHeroPhotoNav button:focus-visible{
+  outline:2px solid #FFDDAA;outline-offset:-2px;
+}
+@media (hover:hover) and (pointer:fine){
+  html body #main-content #mnHeroPhotoNav button:hover{background:#443322}
+}
+html body #main-content #mnHeroPhotoDialog [hidden]{display:none!important}
+html body #main-content #mnHeroPhotoError{padding:.75rem;margin:0;background:#221A15;color:#FFFFFF}
+@media (forced-colors:active){
+  html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay),
+  html body #main-content #mnHeroPhotoClose,
+  html body #main-content #mnHeroPhotoNav button{color:ButtonText;background:ButtonFace;border-color:ButtonText}
+  html body #main-content #mnHeroPhotoNav{color:CanvasText;background:Canvas}
+  html body #main-content #heroCarouselStage :is(#mnHeroPhotoExpand,#mnHeroPlay) svg{filter:none}
+  html body #main-content :is(#mnHeroPhotoExpand,#mnHeroPlay,#mnHeroPhotoClose,#mnHeroPhotoNav button):focus-visible{outline-color:Highlight;box-shadow:none}
+}

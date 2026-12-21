@@ -7,7 +7,10 @@ P=Path(__file__).parent
 import sys
 OUT=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else P.parent
 OUT.mkdir(parents=True,exist_ok=True)
-L={'en':'English','es':'Español','ht':'Kreyòl ayisyen','ja':'日本語','hi':'हिन्दी','ar':'العربية'}
+CONFIG = [('en', 'en', 'English', 'English', 'Search languages', 'No matching languages'), ('zh-hans', 'zh-Hans', '简体中文', 'Simplified Chinese Mandarin', '搜索语言', '找不到匹配的语言'), ('hi', 'hi', 'हिन्दी', 'Hindi', 'भाषा खोजें', 'कोई भाषा नहीं मिली'), ('es', 'es', 'Español', 'Spanish', 'Buscar idiomas', 'No hay idiomas que coincidan'), ('ar', 'ar', 'العربية', 'Arabic Modern Standard', 'البحث عن لغة', 'لا توجد لغة مطابقة'), ('fr', 'fr', 'Français', 'French', 'Rechercher une langue', 'Aucune langue ne correspond'), ('bn', 'bn', 'বাংলা', 'Bengali Bangla', 'ভাষা খুঁজুন', 'মিলে যায় এমন ভাষা নেই'), ('pt', 'pt-BR', 'Português (Brasil)', 'Portuguese Brazilian', 'Buscar idiomas', 'Nenhum idioma encontrado'), ('id', 'id', 'Bahasa Indonesia', 'Indonesian', 'Cari bahasa', 'Tidak ada bahasa yang cocok'), ('ur', 'ur', 'اردو', 'Urdu', 'زبان تلاش کریں', 'کوئی مماثل زبان نہیں ملی'), ('ru', 'ru', 'Русский', 'Russian', 'Поиск языка', 'Ничего не найдено'), ('de', 'de', 'Deutsch', 'German', 'Sprache suchen', 'Keine passende Sprache gefunden'), ('ja', 'ja', '日本語', 'Japanese', '言語を検索', '該当する言語がありません'), ('pcm', 'pcm', 'Naijá (Nigerian Pidgin)', 'Nigerian Pidgin Naija', 'Find language', 'We no find any language wey match'), ('ht', 'ht', 'Kreyòl ayisyen', 'Haitian Creole Kreyol', 'Chèche yon lang', 'Pa gen lang ki koresponn')]
+L={r[0]:r[2] for r in CONFIG}
+TAG={r[0]:r[1] for r in CONFIG}
+META={r[0]:r[3:] for r in CONFIG}
 PATH=dict(zip('home store powder flour cookies about recipes nutrition tree faq gallery research contact feedback privacy terms accessibility sitemap'.split(), ['', 'store.html','mayanut-powder.html','mayanut-flour.html','mayanut-cookies.html','about.html','recipes.html','nutrition.html','alicastrum-brosimum-alicastrum.html','faq.html','gallery.html','research.html','contact.html','feedback.html','privacy.html','terms.html','accessibility.html','sitemap.html']))
 MAIN=['home','store','recipes','nutrition','about']
 FOOT={'company':['home','about','tree','gallery','contact','feedback'],'explore':['store','powder','flour','cookies','recipes','research'],'info':['faq','nutrition','accessibility','privacy','terms','sitemap']}
@@ -33,9 +36,12 @@ D={l:json.loads((P/(l+'.json')).read_text()) for l in L}
 IMG='/assets/brand/maya-icon-512.png'
 FOOD='/the-mayanut-company-product-pouch.png'
 def alt(l,k):
- return '\n'.join('<link rel="alternate" hreflang="'+language+'" href="'+BASE+path(lang,k)+'">' for lang,language in [(x,x) for x in L]+[('en','x-default')])
-def langs(l,k,cls='edition-languages'):
- return '<nav class="'+cls+'" aria-label="'+e(D[l]['language'])+'">'+''.join('<a hreflang="'+x+'" lang="'+x+'" dir="auto" href="'+path(x,k)+'"'+(' aria-current="true"' if l==x else '')+'>'+e(n)+'</a>' for x,n in L.items())+'</nav>'
+ return '\n'.join('<link rel="alternate" hreflang="'+language+'" href="'+BASE+path(lang,k)+'">' for lang,language in [(x,TAG[x]) for x in L]+[('en','x-default')])
+def langs(l,k,cls=''):
+ d=D[l]
+ english,search,empty=META[l]
+ items=''.join(f'<a hreflang="{TAG[x]}" lang="{TAG[x]}" dir="auto" href="{path(x,k)}" data-lang-search="{e(n+" "+META[x][0]+" "+TAG[x])}"'+(' aria-current="page"' if l==x else '')+'>'+e(n)+'</a>' for x,n in L.items())
+ return f'<details class="mn-language-picker {e(cls)}"><summary>{e(d["language"])}: <bdi lang="{TAG[l]}">{e(L[l])}</bdi></summary><div class="mn-language-panel"><label hidden class="mn-language-search">{e(search)} <input type="search" autocomplete="off"></label><nav class="mn-language-grid" aria-label="{e(d["language"])}">{items}</nav><p class="mn-language-empty" aria-live="polite" hidden>{e(empty)}</p></div></details>'
 def link(l,k,label=None):
  return '<a href="'+path(l,k)+'">'+e(label or D[l][k][0])+'</a>'
 def mail(l,key='emailFeedback',feedback=True):
@@ -45,7 +51,7 @@ ASSETS=[{'path':p.relative_to(OUT).as_posix()} for p in sorted((OUT/'assets/gall
 GALLERY=['/'+x['path'] for x in ASSETS if x['path'].startswith('assets/gallery/field-notes/') and x['path'].endswith('.webp') and 'august-' not in x['path']]
 SOC=[('Instagram','https://www.instagram.com/mayanutcompany/'),('Facebook','https://www.facebook.com/profile.php?id=61586367136747'),('Threads','https://www.threads.com/@mayanutcompany'),('YouTube','https://www.youtube.com/@mayanutcompany'),('X','https://x.com/mayanutcompany')]
 def new(l,k):
- d=D[l]; title,lead,*body=d[k]; label=d['feedback'][0]; text=''.join('<p>'+e(x)+'</p>' for x in body)
+ d=D[l]; title,lead,*body=d[k]; label=d['feedback'][0]; text=''.join('<p>'+e(x)+'</p>' for x in body).replace('Brosimum alicastrum','<i><bdi lang="la" dir="ltr">Brosimum alicastrum</bdi></i>')
  if k in ('store','powder','flour','cookies'):text+='<p class="status">'+e(d['availability'])+': '+e(d['store'][-1])+'</p>'
  if k in ('feedback','contact','accessibility'):
   text+='<p>'+mail(l)+' <bdi><a href="mailto:info@mayanut.com">info@mayanut.com</a></bdi></p>'
@@ -65,11 +71,11 @@ def new(l,k):
   text+='<p class="edition-cross">'+link(l,'store',d['viewStore'])+' · '+link(l,'feedback')+'</p>'
  if k=='research':text+='<p>'+link('en','research',d['viewOriginal'])+'</p>'
  if k=='home':text+='<p>'+link(l,'store',d['viewStore'])+'</p>'
- direction='rtl' if l=='ar' else 'ltr'
+ direction='rtl' if l in ('ar','ur') else 'ltr'
  return f"""<!doctype html>
-<html lang="{l}" dir="{direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ff8800"><meta name="description" content="{e(lead)}"><title>{e(title)} | The MayaNut Company</title><link rel="canonical" href="{BASE+path(l,k)}">
+<html lang="{TAG[l]}" dir="{direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ff8800"><meta name="description" content="{e(lead)}"><title>{e(title)} | The MayaNut Company</title><link rel="canonical" href="{BASE+path(l,k)}">
 {alt(l,k)}
-<link rel="icon" href="/assets/brand/maya-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/brand/maya-icon-180.png"><link rel="stylesheet" href="/assets/mn-six-v1.css"></head>
+<link rel="icon" href="/assets/brand/maya-icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/brand/maya-icon-180.png"><link rel="stylesheet" href="/assets/mn-six-v1.css"><link rel="stylesheet" href="/assets/mn-language-picker-v2.css"><script src="/assets/mn-language-picker-v2.js" defer></script></head>
 <body><a class="edition-skip" href="#main-content">{e(d['skip'])}</a>
 <header class="edition-header"><div class="edition-head"><a class="edition-brand" href="{path(l,'home')}"><img src="{IMG}" alt=""><bdi>The MayaNut Company</bdi></a><nav class="edition-mainnav" aria-label="{e(d['menu'])}">{''.join(link(l,x) for x in MAIN)}{link(l,'feedback')}</nav></div>{langs(l,k)}</header>
 <main id="main-content" tabindex="-1"><section class="edition-hero"><div><h1>{e(title)}</h1><p class="edition-lead">{e(lead)}</p>{text}</div>{pic}</section>{extra}</main>
@@ -81,3 +87,5 @@ for l in L:
   if l=='es' and k=='about':continue
   write(disk(path(l,k)),new(l,k))
 write('assets/mn-six-v1.css',(P/'mn-six-v1.css').read_text())
+write('assets/mn-language-picker-v2.css',(P/'picker.css').read_text())
+write('assets/mn-language-picker-v2.js',(P/'picker.js').read_text())

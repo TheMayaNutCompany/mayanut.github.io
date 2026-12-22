@@ -4,6 +4,10 @@
   if (!notice) return;
   const launcher = document.getElementById('mncCookieSettingsTab');
   const dismissButton = notice.querySelector('[data-mn-cookie-dismiss]');
+  const footerMode = launcher?.hasAttribute('data-mn-footer-cookie');
+  let openedByLauncher = false;
+  const dismissalKey = 'mncCookieNoticeDismissed:v1';
+  if (footerMode) { try { if (localStorage.getItem(dismissalKey) === '1') notice.hidden = true; } catch (_) {} }
   if (notice.hidden && launcher) launcher.hidden = false;
   const focusLauncher = () => launcher?.focus({preventScroll:true});
   function dismiss() {
@@ -11,11 +15,21 @@
     if (launcher) launcher.hidden = false;
     focusLauncher();
   }
-  dismissButton.addEventListener('click', dismiss);
+  function dismissExplicitly() {
+    if (footerMode) { try { localStorage.setItem(dismissalKey, '1'); } catch (_) {} }
+    if (footerMode && !openedByLauncher) {
+      notice.hidden = true;
+      if (launcher) launcher.hidden = false;
+      document.getElementById('main-content')?.focus({preventScroll:true});
+    } else dismiss();
+    openedByLauncher = false;
+  }
+  dismissButton.addEventListener('click', dismissExplicitly);
   notice.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); dismiss(); }
+    if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); dismissExplicitly(); }
   });
   launcher?.addEventListener('click', () => {
+    openedByLauncher = true;
     notice.hidden = false;
     launcher.hidden = true;
     dismissButton.focus({preventScroll:true});
